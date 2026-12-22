@@ -48,5 +48,5 @@ function f = VC_Trajectories_06f(virtualcohort_response, virtualcohort_analysis,
     set(findall(gcf, 'Type', 'axes'), 'FontSize', fs - 2, 'LineWidth', tickWidth)
     ylabel(numsim, 'Tumor Volume (mm^3)', 'FontSize', fs + 2)
     xlabel(numsim, 'Days', 'FontSize', fs + 2)
-    set(gcf, 'Position', [1819, 79, 1430, 611])
+    set(gcf,'Position',[1596, 73, 907, 403])
 end

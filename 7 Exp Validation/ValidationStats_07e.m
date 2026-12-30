@@ -49,7 +49,7 @@ datastats = summary_stats(exp_individual);
 pull_vcnumsim = squeeze(vc_numsim(:,4,idx,:)); % index 4 to grab total tumor size
 for mouse = 1:size(vc_numsim,4)
     grab_matrix = pull_vcnumsim(:,:,mouse);
-    grab_matrix(grab_matrix>=min(death_vols(mouse),200))=NaN;
+    grab_matrix(grab_matrix>=min(death_vols(mouse),endpoint_vol))=NaN; % death occurs if tumor surpasses personal death threshold or surpasses experiment endpoint volume (sac'd)
     pull_vcnumsim(:,:,mouse) = grab_matrix;
 end
     
@@ -59,7 +59,6 @@ vcstats = summary_stats(pull_vcnumsim); % input: cohorts x times x number of mic
 
 %% Violin Plots
 Figure_Aesthetics_03
-ec_color = [0,0,0];
 nCohorts_plot = nCohorts-1;
 
 figure
@@ -72,7 +71,6 @@ for d = 1:nCohorts_plot
     nexttile(vp)
     grid on
     hold on
-
     cohort = cohort_order(d);
     violinplot(squeeze(exp_individual(cohort,1:6,:))',num2cell(Timedata(1:6)),'ViolinColor',ec_color,'ViolinAlpha',0.2)
     violinplot(squeeze(pull_vcnumsim(cohort,1:6,:))',num2cell(Timedata(1:6)),'ViolinColor',colors(cohort,:),'ShowData',false)
@@ -80,7 +78,8 @@ for d = 1:nCohorts_plot
         set(gca,'YTickLabel',[])
     end
     box off
-    set(gca,'FontSize',fs-2,'ylim',[0, 200])
+    set(gca,'FontSize',fs-2,'ylim',[0, endpoint_vol*1.1])
+    subtitle(cohort_names(cohort),'FontSize',fs,'FontWeight','bold');
 end
 xlabel(vp,'Days','FontSize',fs)
 ylabel(vp,'Tumor Volume (mm^3)','FontSize',fs)
@@ -93,7 +92,7 @@ nexttile(legcol)
 hold on
 axis off
 ec = fill(nan(4, 1), nan(4, 1), ec_color, 'FaceAlpha', 0.2, 'EdgeColor', ec_color);
-data = scatter(nan, nan, [], 'filled', 'MarkerFaceColor', ec_color, 'MarkerEdgeColor', 'k');
+data = scatter(nan, nan, [], 'filled', 'MarkerFaceColor', ec_color, 'MarkerEdgeColor', ec_color);
 lgd_ec = legend([ec, data], [" Violin", "Data Point"]);
 lgd_ec.Title.String = 'Experiments';
 lgd_ec.FontSize = fs;
@@ -118,8 +117,7 @@ lgd_vc.Box = 'on';
 lgd_vc.Location = 'west';
 lgd_vc.AutoUpdate = 'off';
 
-set(gcf, 'Position',[1744 583 1180 260])
-
+set(gcf, 'Position',[1744 583 1090 260])
 
 %% Kolmogorov-Smirnov (compares distributions) and Student's t test (compares means)
 % for statistically comparing virtual and experimental cohorts
@@ -128,7 +126,8 @@ p_ks = nan(nCohorts, length(Timedata));
 h_ttest = nan(nCohorts, length(Timedata));
 p_ttest = nan(nCohorts, length(Timedata));
 
-for cohort = 1:nCohorts
+for d = 1:nCohorts
+    cohort = cohort_order(d);
     virtual_data = squeeze(pull_vcnumsim(cohort,:,:));
     exp_data = squeeze(exp_individual(cohort,:,:));
     exp_data(all(isnan(exp_data),2),:) = []; % removes rows with no mice data
@@ -138,13 +137,42 @@ for cohort = 1:nCohorts
         data2 = exp_data(day,~isnan(exp_data(day,:)));
 
         % Compare full distributions (Kolmogorov-Smirnov)
-        [h_ks(cohort,day),p_ks(cohort,day)] = kstest2(data1, data2); 
+        [h_ks(d,day),p_ks(d,day)] = kstest2(data1, data2); 
         % Want p_ks >= 0.05 (so no significant difference found), and 
         % h_ks = 0 (meaning fail to reject the null hypothesis, ie the data comes from similar population)
 
         % Compare means (Student's t-test)
-        [h_ttest(cohort,day),p_ttest(cohort,day)] = ttest2(data1, data2);
+        [h_ttest(d,day),p_ttest(d,day)] = ttest2(data1, data2);
         % again, p_ttest >= 0.05 and h_ttest = 0
+    end
+
+end
+
+
+%% Kolmogorov-Smirnov (compares distributions) and Student's t test (compares means) 
+% for statistically comparing experimental cohorts to control
+h_ttest_control = nan(nCohorts-1, length(Timedata));
+p_ttest_control = nan(nCohorts-1, length(Timedata));
+h_ks_control = nan(nCohorts-1, length(Timedata));
+p_ks_control = nan(nCohorts-1, length(Timedata));
+
+for d = 2:nCohorts
+    cohort = cohort_order(d);
+    control_data = squeeze(exp_individual(1,:,:)); % control
+    exp_data = squeeze(exp_individual(cohort,:,:));
+    exp_data(all(isnan(exp_data),2),:) = []; 
+
+    for day = 1:length(Timedata)
+        data1 = control_data(day,:); 
+        data2 = exp_data(day,~isnan(exp_data(day,:)));
+
+        % Compare full distributions (Kolmogorov-Smirnov)
+        [h_ks_control(d-1,day),p_ks_control(d-1,day)] = kstest2(data1, data2); 
+        % Want p_ttest_control <= 0.05 and h_ttest_control = 1
+
+        % Compare means (Student's t-test)
+        [h_ttest_control(d-1,day),p_ttest_control(d-1,day)] = ttest2(data1, data2);
+        % again, p_ttest_control <= 0.05 and h_ttest_control = 1
     end
 
 end

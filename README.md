@@ -3,9 +3,7 @@ Code for "Robust schedules of adoptive cell therapy in a virtual murine cohort o
 
 
 Code is organized as follows:
-
 <img width="3788" height="3150" alt="GitHub_code_diagram" src="https://github.com/user-attachments/assets/4d3c6d66-602a-4417-b8b1-3251b431f3a1" />
-
 
 External code can be found at the following links:
 

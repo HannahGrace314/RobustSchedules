@@ -33,8 +33,7 @@
 
 if ~exist('pull_vcnumsim', 'var')
     error('Exp_vs_Virtual_07f:MissingVirtual', ...
-        ['Run VC_NumSim_07d.m and ValidationStats_07e.m, or load vc_numsim_newschedules.mat,' ...
-         'so pull_vcnumsim is in the workspace.']);
+        ['Run VC_NumSim_07d.m and ValidationStats_07e.m so pull_vcnumsim is in the workspace.']);
 end
 
 

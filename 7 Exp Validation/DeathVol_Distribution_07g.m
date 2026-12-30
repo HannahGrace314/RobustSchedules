@@ -106,8 +106,6 @@ ylabel('Probability Density', 'FontSize', fs)
 
 title('Death Volume Distributions', 'FontSize', fs)
 
-%title(["Death Volume", "Distributions"], 'FontSize', fs)
-
 % Make axis tick labels larger
 set(gcf,'Position', [1222, 510, 238, 356])
 

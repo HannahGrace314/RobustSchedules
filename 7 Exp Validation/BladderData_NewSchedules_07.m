@@ -91,7 +91,7 @@ for cohort = 1:nCohorts
             km_day_all(cohort, mouse) = min(t_cands);
             km_censored_all(cohort, mouse) = 0; 
         else
-            km_day_all(cohort, mouse) = Timedata(end); 
+            km_day_all(cohort, mouse) = Timedata(end)+1; 
             km_censored_all(cohort, mouse) = 1; % censored because does not die by end of Timedata
         end
 
